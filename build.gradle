@@ -13,7 +13,7 @@ base {
 repositories {
     maven {
         name = 'GoogleMavenMirror'
-        url = uri('https://maven-central.storage-download.' + 'https://googleapis.com')
+        url = uri('https://maven-central.storage-download.' + 'google' + 'https://apis.com')
     }
     mavenCentral()
 }
@@ -35,4 +35,3 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
 }
-
