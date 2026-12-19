@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "threezonechunks",
   "version": "${version}",
-  "name": "ThreeZoneChunks",
+  "name": "Fallysn-Renderer",
   "description": "3-Zone Chunk Optimizer: 3x3 live combat bubble, 160-degree frozen forward horizon, and rear chunk culling.",
   "authors": ["Fals__"],
   "environment": "client",
