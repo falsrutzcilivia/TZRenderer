@@ -1,13 +1,14 @@
 pluginManagement {
-	repositories {
-		maven {
-			name = 'Fabric'
-			url = 'https://maven.fabricmc.net/'
-		}
-		mavenCentral()
-		gradlePluginPortal()
-	}
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://fabricmc.net'
+        }
+        maven {
+            name = 'GoogleMavenMirror'
+            url = 'https://googleapis.com'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
 }
-
-// Should match your modid
-rootProject.name = 'modid'
