@@ -13,7 +13,7 @@ base {
 repositories {
     maven {
         name = 'GoogleMavenMirror'
-        url = uri('https://maven-central.storage-download.' + 'google' + 'https://apis.com')
+        url = uri('https://maven-central.storage-download.' + 'google' + 'apis' + '.com/maven2/')
     }
     mavenCentral()
 }
