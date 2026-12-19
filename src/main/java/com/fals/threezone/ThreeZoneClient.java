@@ -19,7 +19,6 @@ public class ThreeZoneClient implements ClientModInitializer {
     private static KeyBinding toggleKey;
     private static KeyBinding configKey;
 
-    // Tracks chunks that have already been meshed once so forward horizon stays visible without constant rebuilds
     private static final Set<Long> builtOnceChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     private static int lastPlayerChunkX = Integer.MIN_VALUE;
@@ -58,7 +57,7 @@ public class ThreeZoneClient implements ClientModInitializer {
                 }
                 if (client.player != null) {
                     client.player.sendMessage(
-                            Text.literal("§7[3ZoneChunks] " + (cfg.enabled ? "§aON (160° Cone)" : "§cOFF")),
+                            Text.literal("§7[Fallysn-Renderer] " + (cfg.enabled ? "§aON (160° Cone)" : "§cOFF")),
                             true
                     );
                 }
@@ -77,14 +76,12 @@ public class ThreeZoneClient implements ClientModInitializer {
             ChunkPos current = client.player.getChunkPos();
             float yaw = client.player.getYaw();
 
-            // When player enters a new chunk, refresh the new 3x3 live bubble so blocks are up to date
             if (current.x != lastPlayerChunkX || current.z != lastPlayerChunkZ) {
                 lastPlayerChunkX = current.x;
                 lastPlayerChunkZ = current.z;
                 refreshLiveBubble(client, current.x, current.z, cfg.liveBubbleRadius);
             }
 
-            // When camera turns significantly (> 25°), wake up newly visible forward chunks that haven't built yet
             if (Float.isNaN(lastSweepYaw) || Math.abs(wrapAngle(yaw - lastSweepYaw)) > 25.0f) {
                 lastSweepYaw = yaw;
                 wakeForwardHorizon(client, current.x, current.z, yaw, cfg);
@@ -100,7 +97,7 @@ public class ThreeZoneClient implements ClientModInitializer {
                 int cx = centerX + dx;
                 int cz = centerZ + dz;
                 for (int sy = minSec; sy <= maxSec; sy++) {
-                    client.worldRenderer.scheduleBlockRender(cx, sy, cz);
+                    client.worldRenderer.scheduleChunkRender(cx, sy, cz, false);
                 }
             }
         }
@@ -131,7 +128,7 @@ public class ThreeZoneClient implements ClientModInitializer {
 
                 if (angle <= halfCone) {
                     for (int sy = minSec; sy <= maxSec; sy++) {
-                        client.worldRenderer.scheduleBlockRender(cx, sy, cz);
+                        client.worldRenderer.scheduleChunkRender(cx, sy, cz, false);
                     }
                 }
             }
@@ -149,12 +146,10 @@ public class ThreeZoneClient implements ClientModInitializer {
         int dx = chunkX - playerPos.x;
         int dz = chunkZ - playerPos.z;
 
-        // ZONE 1: 3x3 Live Combat Bubble -> Always allow real-time meshing
         if (Math.abs(dx) <= cfg.liveBubbleRadius && Math.abs(dz) <= cfg.liveBubbleRadius) {
             return true;
         }
 
-        // Calculate angle from player's horizontal look direction to this chunk
         double rad = Math.toRadians(client.player.getYaw());
         double lookX = -Math.sin(rad);
         double lookZ = Math.cos(rad);
@@ -162,12 +157,10 @@ public class ThreeZoneClient implements ClientModInitializer {
         double dot = (dx / len) * lookX + (dz / len) * lookZ;
         double angle = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, dot))));
 
-        // ZONE 3: Rear Dead-Zone (outside 160° forward cone) -> Block all meshing
         if (angle > (cfg.forwardConeDegrees / 2.0)) {
             return false;
         }
 
-        // ZONE 2: Forward 160° Horizon -> Allow 1 initial mesh so it becomes visible, then freeze re-meshing
         if (cfg.freezeForwardMeshing) {
             long key = ChunkPos.toLong(chunkX, chunkZ);
             return builtOnceChunks.add(key);
