@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.fals.threezone.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "WorldRendererZoneMixin",
+    "ClientChunkManagerZoneMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
