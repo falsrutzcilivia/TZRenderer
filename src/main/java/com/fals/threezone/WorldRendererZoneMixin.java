@@ -14,8 +14,8 @@ public abstract class WorldRendererZoneMixin {
     @Invoker("scheduleChunkRender")
     public abstract void invokeScheduleChunkRender(int x, int y, int z, boolean important);
 
-    @Inject(method = "scheduleChunkRender", at = @At("HEAD"), cancellable = true)
-    private void onScheduleChunkRender(int x, int y, int z, boolean important, CallbackInfo ci) {
+    @Inject(method = "scheduleChunkRender(III)V", at = @At("HEAD"), cancellable = true)
+    private void onScheduleChunkRender(int x, int y, int z, CallbackInfo ci) {
         if (!ThreeZoneClient.shouldAllowChunkMesh(x, z)) {
             ci.cancel();
         }
