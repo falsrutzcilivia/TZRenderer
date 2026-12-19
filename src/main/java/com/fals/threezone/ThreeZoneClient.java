@@ -1,5 +1,6 @@
 package com.fals.threezone;
 
+import com.fals.threezone.mixin.WorldRendererZoneMixin;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -92,12 +93,13 @@ public class ThreeZoneClient implements ClientModInitializer {
     private static void refreshLiveBubble(MinecraftClient client, int centerX, int centerZ, int radius) {
         int minSec = client.world.getBottomSectionCoord();
         int maxSec = client.world.getTopSectionCoord();
+        WorldRendererZoneMixin invoker = (WorldRendererZoneMixin) (Object) client.worldRenderer;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 int cx = centerX + dx;
                 int cz = centerZ + dz;
                 for (int sy = minSec; sy <= maxSec; sy++) {
-                    client.worldRenderer.scheduleChunkRender(cx, sy, cz, false);
+                    invoker.invokeScheduleChunkRender(cx, sy, cz, false);
                 }
             }
         }
@@ -108,6 +110,7 @@ public class ThreeZoneClient implements ClientModInitializer {
         int minSec = client.world.getBottomSectionCoord();
         int maxSec = client.world.getTopSectionCoord();
         double halfCone = cfg.forwardConeDegrees / 2.0;
+        WorldRendererZoneMixin invoker = (WorldRendererZoneMixin) (Object) client.worldRenderer;
 
         double rad = Math.toRadians(yaw);
         double lookX = -Math.sin(rad);
@@ -128,7 +131,7 @@ public class ThreeZoneClient implements ClientModInitializer {
 
                 if (angle <= halfCone) {
                     for (int sy = minSec; sy <= maxSec; sy++) {
-                        client.worldRenderer.scheduleChunkRender(cx, sy, cz, false);
+                        invoker.invokeScheduleChunkRender(cx, sy, cz, false);
                     }
                 }
             }
