@@ -2,14 +2,13 @@ pluginManagement {
     repositories {
         maven {
             name = 'Fabric'
-            url = uri('https://maven.' + 'fabricmc.net/')
+            url = uri('https://maven.' + 'fabric' + 'mc.net/')
         }
         maven {
             name = 'GoogleMavenMirror'
-            url = uri('https://maven-central.storage-download.' + 'https://googleapis.com')
+            url = uri('https://maven-central.storage-download.' + 'google' + 'https://apis.com')
         }
         mavenCentral()
         gradlePluginPortal()
     }
 }
-
